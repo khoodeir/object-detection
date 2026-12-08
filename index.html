@@ -5,64 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>خطوة — عدّاد الماشي والواقف</title>
 <style>
-:root{--bg:#f4f5f7;--ink:#1b2430;--mute:#5f6b7a;--line:#d8dce2;--navy:#1f3a5f;--walk:#16a34a;--stand:#d97706}
+:root{--bg:#eceef1;--card:#ffffff;--card2:#f3f4f6;--line:#d5d9df;--ink:#1f2328;--mute:#6b7280;--accent:#374151;--walk:#4b5563;--stand:#9ca3af;--wait:#cbd0d8}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
-header{background:var(--navy);color:#fff;padding:14px 20px}
-header h1{margin:0;font-size:1.3rem}
-header p{margin:0;font-size:.85rem;opacity:.85}
-.wrap{max-width:1100px;margin:0 auto;padding:16px 20px 40px}
-.panel{background:#fff;border:1px solid var(--line);margin-top:16px}
-.drop{padding:34px 20px;text-align:center;border:2px dashed var(--navy);margin:16px;cursor:pointer;background:#f7f9fc}
-.drop.over{background:#e8edf4}
-.drop b{display:block;font-size:1.15rem;color:var(--navy)}
-.drop span{color:var(--mute);font-size:.88rem}
-.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px}
-@media(max-width:860px){.grid{grid-template-columns:1fr}}
-.stage{background:#0e1116;min-height:200px;display:flex;align-items:center;justify-content:center}
-canvas#cv{width:100%;height:auto;max-height:70vh;display:none}
-.prog{height:8px;background:#e8edf4}
-.prog i{display:block;height:100%;width:0;background:var(--navy);transition:width .15s}
-.status{padding:10px 16px;font-size:.9rem;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center}
-.big{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
-.big .v{font-size:2.6rem;font-weight:700;color:var(--navy);line-height:1}
-.row{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
-.row .n{font-size:1.7rem;font-weight:700}
-.sw{display:inline-block;width:10px;height:10px;margin-inline-end:6px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr)}
-.fact{padding:10px 16px;border-inline-end:1px solid var(--line)}
-.fact .v{font-weight:700;font-size:1.15rem}.fact .k{color:var(--mute);font-size:.78rem}
-button{font:inherit;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--navy);padding:6px 14px;cursor:pointer;border-radius:3px}
-button.solid{background:var(--navy);color:#fff}
+body{margin:0;font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 50px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#4b5563,#1f2937);display:grid;place-items:center;box-shadow:0 8px 20px rgba(31,41,55,.18)}
+.logo svg{width:26px;height:26px}
+.top h1{margin:0;font-size:1.5rem;line-height:1.2}
+.top p{margin:0;color:var(--mute);font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.drop{display:flex;align-items:center;justify-content:center;gap:16px;padding:22px;border:2px dashed #b6bcc6;border-radius:16px;cursor:pointer;background:#fff;transition:.2s;margin-bottom:18px}
+.drop:hover,.drop.over{background:#f3f4f6;border-color:#4b5563}
+.drop svg{width:38px;height:38px;flex:none}
+.drop b{display:block;font-size:1.05rem}
+.drop span{color:var(--mute);font-size:.86rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{background:#000;position:relative;display:none;max-height:72vh;margin:0 auto;width:100%}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{pointer-events:none}
+.stage video{object-fit:contain}
+.ph{display:grid;place-items:center;gap:10px;color:var(--mute);text-align:center;padding:90px 20px;background:repeating-linear-gradient(45deg,#e5e7eb,#e5e7eb 12px,#eceef1 12px,#eceef1 24px)}
+.ph svg{width:54px;height:54px;opacity:.6}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:.88rem;color:var(--mute);border-top:1px solid var(--line);background:var(--card2)}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--wait);flex:none}
+.pulse.on{background:var(--walk);box-shadow:0 0 0 0 rgba(75,85,99,.5);animation:p 1.4s infinite}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(75,85,99,0)}100%{box-shadow:0 0 0 0 rgba(75,85,99,0)}}
+.stats{display:grid;gap:12px}
+.s-total{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#3f444d,#2b2f36);color:#fff}
+.s-total .k{color:#d1d5db;font-weight:600}
+.s-total .v{font-size:3.4rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.s-row{padding:14px 18px}
+.s-row .l{display:flex;justify-content:space-between;align-items:baseline}
+.s-row .name{display:flex;align-items:center;gap:8px;font-weight:600}
+.dotc{width:11px;height:11px;border-radius:4px}
+.s-row .n{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.s-row .p{color:var(--mute);font-size:.82rem;margin-inline-start:8px}
+.meter{height:7px;border-radius:6px;background:#eceef1;margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.fact{padding:12px 14px;text-align:center;border-inline-end:1px solid var(--line)}
+.fact:last-child{border-inline-end:0}
+.fact .v{font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.fact .k{color:var(--mute);font-size:.76rem}
+.hd{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.hd h2{margin:0;font-size:1rem}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--card2);border:1px solid var(--line);padding:7px 16px;cursor:pointer;border-radius:10px;transition:.15s}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 button:disabled{opacity:.4;cursor:not-allowed}
-.hd{padding:10px 16px;background:#f0f2f5;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.hd h2{margin:0;font-size:1rem;color:var(--navy)}
-#chart{width:100%;height:220px;display:block;padding:8px 12px}
-.legend{display:flex;gap:16px;font-size:.84rem;color:var(--mute);padding:0 16px 12px}
-.note{padding:12px 18px;color:var(--mute);font-size:.84rem}
-.err{color:#a32020}
+#chart{width:100%;height:240px;display:block}
+.legend{display:flex;gap:18px;font-size:.84rem;color:var(--mute);padding:0 18px 12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.note{padding:12px 18px;color:var(--mute);font-size:.82rem;border-top:1px solid var(--line)}
+.err{color:#374151;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>خطوة</h1><p>ارفع فيديو وهيتحلل لوحده · كله جوه المتصفح</p></header>
 <div class="wrap">
+  <div class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2"/><path d="M9 21l2-6-2-2 1-5 3 2 3 1M11 15l4 2 1 4M10 8l-3 3"/></svg></div>
+    <div><h1>خطوة</h1><p>ارفع فيديو وهيشتغل بسرعته العادية وبيعدّ الماشي والواقف لحظة بلحظة</p></div>
+  </div>
+
   <label class="drop" id="drop" for="file">
-    <b>اضغط هنا أو اسحب الفيديو وسيبه</b>
-    <span>أي فيديو من جهازك (mp4 / webm / mov) — التحليل بيبدأ تلقائي</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+    <div><b>اضغط هنا أو اسحب الفيديو وسيبه</b><span>mp4 / webm / mov — بيبدأ لوحده وتقدر توقفه وتعيده وتقدّمه</span></div>
   </label>
   <input type="file" id="file" accept="video/*" hidden>
 
   <div class="grid">
-    <section class="panel" style="margin-top:0">
-      <div class="stage"><canvas id="cv"></canvas><span id="ph" style="color:#c4cbd6;padding:60px 0">الصورة هتظهر هنا</span></div>
-      <div class="prog"><i id="bar"></i></div>
-      <div class="status"><span id="st">جارٍ تحميل النموذج…</span><button id="btnStop" disabled>إيقاف</button></div>
+    <section class="card">
+      <div class="ph" id="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg><span>الفيديو هيظهر هنا</span></div>
+      <div class="stage" id="stage"><video id="vid" controls playsinline></video><canvas id="cv"></canvas></div>
+      <div class="status"><i class="pulse" id="pulse"></i><span id="st">جارٍ تحميل النموذج…</span></div>
     </section>
-    <section class="panel" style="margin-top:0">
-      <div class="big"><span>إجمالي الأشخاص</span><span class="v" id="vTotal">0</span></div>
-      <div class="row"><span><i class="sw" style="background:var(--walk)"></i>ماشي</span><span class="n" id="vWalk">0</span></div>
-      <div class="row"><span><i class="sw" style="background:var(--stand)"></i>واقف</span><span class="n" id="vStand">0</span></div>
-      <div class="row"><span><i class="sw" style="background:#94a3b8"></i>جاري التحديد</span><span class="n" id="vWait">0</span></div>
+
+    <section class="card stats">
+      <div class="s-total"><span class="k">إجمالي الأشخاص</span><span class="v" id="vTotal">0</span></div>
+      <div class="s-row"><div class="l"><span class="name"><i class="dotc" style="background:var(--walk)"></i>ماشي</span><span><b class="n" id="vWalk">0</b><span class="p" id="pWalk">0%</span></span></div><div class="meter"><i id="mWalk" style="background:var(--walk)"></i></div></div>
+      <div class="s-row"><div class="l"><span class="name"><i class="dotc" style="background:var(--stand)"></i>واقف</span><span><b class="n" id="vStand">0</b><span class="p" id="pStand">0%</span></span></div><div class="meter"><i id="mStand" style="background:var(--stand)"></i></div></div>
+      <div class="s-row"><div class="l"><span class="name"><i class="dotc" style="background:var(--wait)"></i>جاري التحديد</span><span><b class="n" id="vWait">0</b><span class="p" id="pWait">0%</span></span></div><div class="meter"><i id="mWait" style="background:var(--wait)"></i></div></div>
       <div class="facts">
         <div class="fact"><div class="v" id="fPeak">0</div><div class="k">أعلى عدد</div></div>
         <div class="fact"><div class="v" id="fAvg">0</div><div class="k">المتوسط</div></div>
@@ -71,30 +94,36 @@ button:disabled{opacity:.4;cursor:not-allowed}
     </section>
   </div>
 
-  <section class="panel">
+  <section class="card" style="margin-top:18px">
     <div class="hd"><h2>التغيّر مع الوقت</h2><button id="btnCsv" disabled>تحميل CSV</button></div>
     <canvas id="chart"></canvas>
-    <div class="legend"><span><i class="sw" style="background:#1f3a5f"></i>الإجمالي</span><span><i class="sw" style="background:#16a34a"></i>ماشي</span><span><i class="sw" style="background:#d97706"></i>واقف</span></div>
-    <div class="note">الأرقام تقديرية. حركة الكاميرا بتتحسب مشي، والناس الصغيرة جداً ممكن ما تتكشفش.</div>
+    <div class="legend"><span><i class="dotc" style="background:#111827"></i>الإجمالي</span><span><i class="dotc" style="background:var(--walk)"></i>ماشي</span><span><i class="dotc" style="background:var(--stand)"></i>واقف</span></div>
+    <div class="note">لو رجّعت الفيديو من الأول الأرقام بتتصفّر وتتحسب من جديد. الأرقام تقديرية، وحركة الكاميرا بتتحسب مشي.</div>
   </section>
 </div>
-<video id="vid" muted playsinline preload="auto" style="position:fixed;left:-9999px;width:320px"></video>
 
 <script>
 (() => {
 'use strict';
 const TF='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
 const COCO='https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js';
-const STEP=0.25, WIN=2, MOVE=0.2, SCORE=0.5, WIDTH=640;
+const WIN=2, MOVE=0.2, SCORE=0.5, WIDTH=640;
 const $=id=>document.getElementById(id), vid=$('vid'), cv=$('cv'), ctx=cv.getContext('2d');
+const work=document.createElement('canvas'), wctx=work.getContext('2d');
 const loadScript=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('مفيش اتصال بالإنترنت لتحميل المكتبات'));document.head.appendChild(e)});
 
-let model=null, runId=0, hist=[];
+let model=null, objUrl=null, loopId=0;
+let hist=[], tr=null, S=null, lastT=null, lastSample=-1, boxes=[];
+
+// سرعة التشغيل دايماً 1x
+vid.defaultPlaybackRate=1;
+vid.addEventListener('ratechange',()=>{if(vid.playbackRate!==1)vid.playbackRate=1});
+
 const modelReady=(async()=>{
   await loadScript(TF); await loadScript(COCO);
   try{await tf.setBackend('webgl')}catch(e){}
   model=await cocoSsd.load({base:'lite_mobilenet_v2'});
-  const c=document.createElement('canvas');c.width=c.height=64;await model.detect(c); // تسخين
+  const c=document.createElement('canvas');c.width=c.height=64;await model.detect(c);
   $('st').textContent='جاهز — ارفع فيديو';
 })().catch(e=>{$('st').innerHTML='<span class="err">'+e.message+'</span>'});
 
@@ -135,79 +164,121 @@ class Tracker{
   active(t){return[...this.tracks.values()].filter(k=>k.hits>=2&&t-k.lastT<=0.5)}
 }
 
-const COL={walk:'#16a34a',stand:'#d97706','?':'#cbd5e1'};
-function seek(t){return new Promise(res=>{const f=()=>{vid.removeEventListener('seeked',f);res()};vid.addEventListener('seeked',f);vid.currentTime=t})}
+function fmtTime(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function showNumbers(t,w,s,x){
+  $('vTotal').textContent=t;$('vWalk').textContent=w;$('vStand').textContent=s;$('vWait').textContent=x;
+  const pc=v=>t?Math.round(v*100/t):0;
+  [['Walk',w],['Stand',s],['Wait',x]].forEach(([k,v])=>{$('p'+k).textContent=pc(v)+'%';$('m'+k).style.width=pc(v)+'%'});
+}
+function resetAll(){
+  tr=new Tracker();S={n:0,total:0,peak:0};hist=[];lastSample=-1;lastT=null;boxes=[];
+  showNumbers(0,0,0,0);$('fPeak').textContent=0;$('fAvg').textContent=0;$('fUni').textContent=0;
+  $('btnCsv').disabled=true;ctx.clearRect(0,0,cv.width,cv.height);drawChart();
+}
 
+const COL={walk:'#ffffff',stand:'#9ca3af','?':'#d1d5db'};
+const LBL={walk:'ماشي',stand:'واقف','?':'…'};
+function drawBoxes(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const lw=Math.max(2,Math.round(cv.width/320)),fs=Math.max(11,Math.round(cv.width/48));
+  ctx.lineWidth=lw;ctx.font='700 '+fs+'px Segoe UI,Tahoma,Arial';ctx.textBaseline='middle';
+  for(const b of boxes){
+    const col=COL[b.status]||COL['?'];
+    ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,6);ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=lw+2;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();
+    const txt=LBL[b.status]||'…',tw=ctx.measureText(txt).width+12,th=fs+6,ly=Math.max(0,b.y-th);
+    ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(b.x,ly,tw,th,5);ctx.fill();
+    ctx.fillStyle='#111827';ctx.textAlign='left';ctx.fillText(txt,b.x+6,ly+th/2+1);
+  }
+}
 function drawChart(){
   const c=$('chart'),g=c.getContext('2d'),dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;
   if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  const L=34,R=8,T=10,B=20,pw=w-L-R,ph=h-T-B,mx=Math.max(5,...hist.map(p=>p.total));
-  g.font='11px sans-serif';g.fillStyle='#5f6b7a';g.strokeStyle='#e3e6eb';g.textAlign='right';
-  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(Math.round(mx*i/4),L-5,y+4)}
-  if(hist.length<2)return;
+  const L=38,R=14,T=14,B=24,pw=w-L-R,ph=h-T-B,mx=Math.max(5,...hist.map(p=>p.total));
+  g.font='11px sans-serif';g.fillStyle='#6b7280';g.strokeStyle='#e5e7eb';g.lineWidth=1;g.textAlign='right';
+  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(Math.round(mx*i/4),L-7,y+4)}
+  if(hist.length<2){g.textAlign='center';g.fillText('الرسم هيبدأ يظهر مع تشغيل الفيديو',L+pw/2,T+ph/2);return}
   const t0=hist[0].t,t1=hist[hist.length-1].t,sp=Math.max(1,t1-t0);
-  [['total','#1f3a5f',2.4],['walk','#16a34a',1.8],['stand','#d97706',1.8]].forEach(([k,col,lw])=>{
-    g.beginPath();g.strokeStyle=col;g.lineWidth=lw;
-    hist.forEach((p,i)=>{const x=L+(p.t-t0)/sp*pw,y=T+ph-p[k]/mx*ph;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  g.textAlign='center';g.fillText(fmtTime(t0),L,h-6);g.fillText(fmtTime(t1),L+pw,h-6);
+  const X=t=>L+(t-t0)/sp*pw,Y=v=>T+ph-v/mx*ph;
+  [['stand','#9ca3af',2],['walk','#4b5563',2],['total','#111827',2.6]].forEach(([k,col,lw])=>{
+    g.beginPath();g.setLineDash(k==='stand'?[6,4]:[]);g.strokeStyle=col;g.lineWidth=lw;g.lineJoin='round';
+    hist.forEach((p,i)=>{i?g.lineTo(X(p.t),Y(p[k])):g.moveTo(X(p.t),Y(p[k]))});g.stroke();
+    if(k==='total'){g.lineTo(X(t1),T+ph);g.lineTo(X(t0),T+ph);g.closePath();const gr=g.createLinearGradient(0,T,0,T+ph);gr.addColorStop(0,'rgba(17,24,39,.14)');gr.addColorStop(1,'rgba(17,24,39,0)');g.setLineDash([]);g.fillStyle=gr;g.fill()}
   });
 }
 addEventListener('resize',drawChart);
 
-async function analyze(file){
-  const id=++runId;
-  $('btnStop').disabled=false;$('btnCsv').disabled=true;
-  if(!model){$('st').textContent='جارٍ تحميل النموذج…';await modelReady;if(!model)return}
-  hist=[];drawChart();
-  const url=URL.createObjectURL(file);vid.src=url;
-  try{await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(new Error('الفيديو ده مش مدعوم، جرّب mp4 (H.264)'))})}
-  catch(e){$('st').innerHTML='<span class="err">'+e.message+'</span>';$('btnStop').disabled=true;return}
-  const dur=vid.duration;
-  if(!isFinite(dur)||dur<=0){$('st').innerHTML='<span class="err">مش قادر أعرف مدة الفيديو</span>';return}
-  const sc=Math.min(1,WIDTH/vid.videoWidth),W=Math.round(vid.videoWidth*sc),H=Math.round(vid.videoHeight*sc);
-  cv.width=W;cv.height=H;cv.style.display='block';$('ph').style.display='none';
-  const tr=new Tracker();let n=0,sum=0,peak=0,last={total:0,walk:0,stand:0,wait:0};
-  const t00=performance.now();
-  for(let t=0;t<=dur&&id===runId;t+=STEP){
-    await seek(Math.min(t,dur-0.01));
-    ctx.drawImage(vid,0,0,W,H);
-    const preds=await model.detect(cv,50);
-    const dets=preds.filter(p=>p.class==='person'&&p.score>=SCORE).map(p=>({x:p.bbox[0],y:p.bbox[1],w:p.bbox[2],h:p.bbox[3]}));
-    tr.update(dets,t);
-    const act=tr.active(t);let walk=0,stand=0,wait=0;
-    const lw=Math.max(2,Math.round(W/400));ctx.lineWidth=lw;
-    for(const k of act){
-      if(k.status==='walk')walk++;else if(k.status==='stand')stand++;else wait++;
-      ctx.strokeStyle=COL[k.status];ctx.strokeRect(k.box.x,k.box.y,k.box.w,k.box.h);
-    }
-    const total=act.length;last={total,walk,stand,wait};
-    n++;sum+=total;peak=Math.max(peak,total);
-    hist.push({t,total,walk,stand,wait});
-    $('vTotal').textContent=total;$('vWalk').textContent=walk;$('vStand').textContent=stand;$('vWait').textContent=wait;
-    $('fPeak').textContent=peak;$('fAvg').textContent=Math.round(sum/n);$('fUni').textContent=tr.confirmed;
-    $('bar').style.width=Math.min(100,t/dur*100)+'%';
-    const el=(performance.now()-t00)/1000,eta=Math.max(0,Math.round(el/Math.max(t,0.5)*(dur-t)));
-    $('st').textContent='بيحلل… '+Math.round(t/dur*100)+'% · باقي تقريباً '+eta+' ث';
-    if(n%4===0)drawChart();
+async function step(){
+  const t=vid.currentTime, W=work.width, H=work.height;
+  if(lastT!==null){
+    if(t<lastT-0.5){
+      if(t<0.5)resetAll();
+      else{tr=new Tracker();hist=hist.filter(p=>p.t<t);lastSample=hist.length?hist[hist.length-1].t:-1;boxes=[]}
+    }else if(t-lastT>2){tr=new Tracker();boxes=[]}
   }
-  URL.revokeObjectURL(url);
-  if(id!==runId)return;
-  drawChart();$('bar').style.width='100%';$('btnStop').disabled=true;$('btnCsv').disabled=false;
-  $('st').textContent='خلص في '+Math.round((performance.now()-t00)/1000)+' ث · أعلى عدد '+peak+' · أشخاص مختلفين (تقريباً) '+tr.confirmed;
+  wctx.drawImage(vid,0,0,W,H);
+  const p0=performance.now();
+  const preds=await model.detect(work,50);
+  const dets=preds.filter(p=>p.class==='person'&&p.score>=SCORE).map(p=>({x:p.bbox[0],y:p.bbox[1],w:p.bbox[2],h:p.bbox[3]}));
+  const tt=vid.currentTime;
+  tr.update(dets,tt);lastT=tt;
+  const act=tr.active(tt);let walk=0,stand=0,wait=0;
+  boxes=act.map(k=>{if(k.status==='walk')walk++;else if(k.status==='stand')stand++;else wait++;return{x:k.box.x,y:k.box.y,w:k.box.w,h:k.box.h,status:k.status}});
+  const total=act.length;
+  showNumbers(total,walk,stand,wait);drawBoxes();
+  S.n++;S.total+=total;S.peak=Math.max(S.peak,total);
+  $('fPeak').textContent=S.peak;$('fAvg').textContent=Math.round(S.total/S.n);$('fUni').textContent=tr.confirmed;
+  if(lastSample<0||tt-lastSample>=0.5){
+    lastSample=tt;hist.push({t:tt,total,walk,stand,wait});$('btnCsv').disabled=false;drawChart();
+  }
+  const fps=1/Math.max((performance.now()-p0)/1000,0.001);
+  $('pulse').className='pulse on';
+  $('st').textContent='شغّال بالسرعة العادية · '+fmtTime(tt)+' / '+fmtTime(vid.duration)+' · التحليل '+fps.toFixed(0)+' إ/ث';
 }
 
-function pick(f){if(f&&f.type.startsWith('video/'))analyze(f)}
-$('file').addEventListener('change',e=>{pick(e.target.files[0]);e.target.value=''});
+async function loop(id){
+  while(id===loopId){
+    if(vid.paused||vid.seeking||vid.ended||vid.readyState<2||!model){await new Promise(r=>setTimeout(r,60));continue}
+    try{await step()}catch(e){console.error(e)}
+    await new Promise(r=>setTimeout(r,0));
+  }
+}
+
+vid.addEventListener('ended',()=>{
+  $('pulse').className='pulse';
+  $('st').textContent='انتهى · أعلى عدد '+S.peak+' · المتوسط '+(S.n?Math.round(S.total/S.n):0)+' · أشخاص مختلفين (تقريباً) '+tr.confirmed+' — دوس تشغيل لو عايز تعيده';
+});
+vid.addEventListener('pause',()=>{if(!vid.ended){$('pulse').className='pulse';$('st').textContent='متوقف مؤقتاً · '+fmtTime(vid.currentTime)+' / '+fmtTime(vid.duration)}});
+
+async function load(file){
+  if(!file||!file.type.startsWith('video/'))return;
+  if(!model){$('st').textContent='جارٍ تحميل النموذج…';await modelReady;if(!model)return}
+  loopId++;
+  if(objUrl)URL.revokeObjectURL(objUrl);
+  objUrl=URL.createObjectURL(file);
+  vid.src=objUrl;
+  try{await new Promise((ok,no)=>{vid.onloadedmetadata=ok;vid.onerror=()=>no(new Error('الفيديو ده مش مدعوم، جرّب mp4 (H.264)'))})}
+  catch(e){$('st').innerHTML='<span class="err">'+e.message+'</span>';return}
+  vid.playbackRate=1;
+  const sc=Math.min(1,WIDTH/vid.videoWidth),W=Math.round(vid.videoWidth*sc),H=Math.round(vid.videoHeight*sc);
+  work.width=cv.width=W;work.height=cv.height=H;
+  const st=$('stage');st.style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight;st.style.display='block';$('ph').style.display='none';
+  resetAll();
+  try{await vid.play()}catch(e){$('st').textContent='دوس تشغيل على الفيديو'}
+  loop(loopId);
+}
+
+$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
 const dz=$('drop');
 ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
-dz.addEventListener('drop',e=>pick(e.dataTransfer.files[0]));
-$('btnStop').addEventListener('click',()=>{runId++;$('btnStop').disabled=true;$('btnCsv').disabled=!hist.length;$('st').textContent='اتوقف'});
+dz.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
 $('btnCsv').addEventListener('click',()=>{
   const rows=['time_s,total,walking,standing,undecided',...hist.map(p=>[p.t.toFixed(2),p.total,p.walk,p.stand,p.wait].join(','))];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='khotwa.csv';a.click();
 });
-drawChart();
+resetAll();
 })();
 </script>
 </body>
