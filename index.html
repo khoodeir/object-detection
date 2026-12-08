@@ -3,711 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>خطوة — عدّاد الماشي والواقف من الفيديو</title>
+<title>خطوة — عدّاد الماشي والواقف</title>
 <style>
-:root{
-  color-scheme:light;
-  --bg:#f4f5f7; --panel:#fff; --ink:#1b2430; --mute:#5f6b7a; --line:#d8dce2;
-  --navy:#1f3a5f; --navy-soft:#e8edf4; --head:#f0f2f5;
-  --walk:#16a34a; --stand:#d97706; --wait:#94a3b8; --bad:#a32020;
-}
+:root{--bg:#f4f5f7;--ink:#1b2430;--mute:#5f6b7a;--line:#d8dce2;--navy:#1f3a5f;--walk:#16a34a;--stand:#d97706}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
-.wrap{max-width:1280px;margin:0 auto;padding:0 20px 40px}
-.top{background:var(--navy);color:#fff}
-.top .in{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.top h1{margin:0;font-size:1.35rem;font-weight:700}
-.top h1 small{font-weight:400;opacity:.7;font-size:.85rem;margin-inline-start:8px;letter-spacing:.5px}
-.top .sub{margin:0;font-size:.84rem;opacity:.85}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border:1px solid rgba(255,255,255,.35);border-radius:4px;font-weight:600;font-size:.88rem}
-.dot{width:8px;height:8px;border-radius:50%;background:#9aa5b4}
-.dot.live{background:#5fd39a}.dot.wait{background:#f0b35a}.dot.bad{background:#f08a8a}
-
-.panel{background:var(--panel);border:1px solid var(--line);margin-top:16px}
-.panel>.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--head);border-bottom:1px solid var(--line)}
-.panel>.hd h2{margin:0;font-size:1rem;font-weight:700;color:var(--navy)}
-.pad{padding:14px 16px}
-button,.btn{font:inherit;font-size:.9rem;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--navy);padding:6px 14px;cursor:pointer;border-radius:3px;display:inline-block}
-button:hover,.btn:hover{background:var(--navy-soft)}
-button.solid{background:var(--navy);color:#fff}
-button.solid:hover{background:#17304f}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.danger{color:var(--bad);border-color:var(--bad)}
-button.danger:hover{background:#fbeaea}
-input[type=text],select{font:inherit;font-size:.9rem;color:var(--ink);background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:3px;width:100%}
-input.ltr{direction:ltr;text-align:left}
-
-.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0}
-.src>div{padding:14px 16px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line)}
-.src h3{margin:0 0 4px;font-size:.95rem;color:var(--navy)}
-.src p{margin:0 0 10px;color:var(--mute);font-size:.82rem;min-height:2.6em}
-.urlrow{display:flex;gap:6px}
-.notice{display:none;margin:0;padding:10px 16px;background:#fff8ec;border-top:1px solid #ecd9b6;border-inline-start:4px solid #b45309;font-size:.9rem}
-.notice.show{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-
-.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;margin-top:16px;align-items:start}
-@media(max-width:940px){.main{grid-template-columns:1fr}}
-.main .panel{margin-top:0}
-.stage{position:relative;background:#0e1116;min-height:260px;display:flex;align-items:center;justify-content:center}
-#cv{display:none;width:100%;height:auto;max-height:76vh;object-fit:contain;cursor:crosshair;touch-action:none}
-.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#c4cbd6;text-align:center;padding:20px}
-.ph b{font-size:1.1rem;font-weight:600}.ph span{font-size:.9rem;opacity:.8;max-width:480px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
-.bar .grow{flex:1 1 200px;display:flex;align-items:center;gap:8px;direction:ltr}
-.bar input[type=range]{flex:1}
-.tm{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--mute);min-width:42px}
-.msg{padding:8px 16px;font-size:.88rem;color:var(--bad);display:none;border-top:1px solid var(--line)}
-.msg.show{display:block}.msg.ok{color:var(--navy);background:var(--navy-soft)}
-.roihint{padding:0 16px 10px;color:var(--mute);font-size:.8rem}
-
-.big{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between}
-.big .k{font-weight:600;color:var(--mute)}
-.big .v{font-size:2.6rem;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
-.row{padding:12px 18px;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.row .l{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.row .l span{font-weight:600}
-.row .n{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
-.row .p{color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums;margin-inline-start:8px}
-.meter{height:8px;background:var(--navy-soft);margin-top:6px}
-.meter i{display:block;height:100%;width:0;transition:width .35s ease}
-.sw{display:inline-block;width:10px;height:10px;margin-inline-end:6px;vertical-align:-1px}
-
-.chartwrap{padding:12px 16px 6px}
-#chart{width:100%;height:230px;display:block}
-.legend{display:flex;gap:16px;font-size:.84rem;color:var(--mute);padding:0 16px 12px;flex-wrap:wrap}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line)}
+body{margin:0;font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+header{background:var(--navy);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:0;font-size:.85rem;opacity:.85}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 20px 40px}
+.panel{background:#fff;border:1px solid var(--line);margin-top:16px}
+.drop{padding:34px 20px;text-align:center;border:2px dashed var(--navy);margin:16px;cursor:pointer;background:#f7f9fc}
+.drop.over{background:#e8edf4}
+.drop b{display:block;font-size:1.15rem;color:var(--navy)}
+.drop span{color:var(--mute);font-size:.88rem}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.stage{background:#0e1116;min-height:200px;display:flex;align-items:center;justify-content:center}
+canvas#cv{width:100%;height:auto;max-height:70vh;display:none}
+.prog{height:8px;background:#e8edf4}
+.prog i{display:block;height:100%;width:0;background:var(--navy);transition:width .15s}
+.status{padding:10px 16px;font-size:.9rem;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.big{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.big .v{font-size:2.6rem;font-weight:700;color:var(--navy);line-height:1}
+.row{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.row .n{font-size:1.7rem;font-weight:700}
+.sw{display:inline-block;width:10px;height:10px;margin-inline-end:6px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr)}
 .fact{padding:10px 16px;border-inline-end:1px solid var(--line)}
-.fact:last-child{border-inline-end:0}
-.fact .v{font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums}
-.fact .k{color:var(--mute);font-size:.8rem}
-
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 24px;padding:14px 16px}
-.set label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
-.set small{display:block;color:var(--mute);font-size:.78rem;margin-top:2px}
-.set input[type=range]{width:100%}
-.set .val{float:left;color:var(--mute);font-weight:400;direction:ltr}
-.how{padding:14px 18px;color:var(--mute);font-size:.88rem}
-.how b{color:var(--ink)}
-.how ul{margin:6px 0 0;padding-inline-start:20px}
-footer{color:var(--mute);font-size:.8rem;margin-top:16px}
-.vid{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
+.fact .v{font-weight:700;font-size:1.15rem}.fact .k{color:var(--mute);font-size:.78rem}
+button{font:inherit;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--navy);padding:6px 14px;cursor:pointer;border-radius:3px}
+button.solid{background:var(--navy);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hd{padding:10px 16px;background:#f0f2f5;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.hd h2{margin:0;font-size:1rem;color:var(--navy)}
+#chart{width:100%;height:220px;display:block;padding:8px 12px}
+.legend{display:flex;gap:16px;font-size:.84rem;color:var(--mute);padding:0 16px 12px}
+.note{padding:12px 18px;color:var(--mute);font-size:.84rem}
+.err{color:#a32020}
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <div>
-    <h1>خطوة <small>Khotwa</small></h1>
-    <p class="sub">عدّاد الماشي والواقف من أي فيديو · كل التحليل جوه المتصفح، بدون سيرفر</p>
-  </div>
-  <span class="badge"><span class="dot" id="dot"></span><span id="statusText">جارٍ التحميل</span></span>
-</div></header>
-
+<header><h1>خطوة</h1><p>ارفع فيديو وهيتحلل لوحده · كله جوه المتصفح</p></header>
 <div class="wrap">
+  <label class="drop" id="drop" for="file">
+    <b>اضغط هنا أو اسحب الفيديو وسيبه</b>
+    <span>أي فيديو من جهازك (mp4 / webm / mov) — التحليل بيبدأ تلقائي</span>
+  </label>
+  <input type="file" id="file" accept="video/*" hidden>
 
-<section class="panel">
-  <div class="hd"><h2>1) اختار مصدر الفيديو</h2></div>
-  <div class="src">
-    <div>
-      <h3>ملف من جهازك</h3>
-      <p>أضمن طريقة: أي فيديو (mp4 / webm / mov) نزّلته من أي مكان.</p>
-      <label class="btn solid" for="file">اختر فيديو…</label>
-      <input type="file" id="file" accept="video/*" hidden>
-    </div>
-    <div>
-      <h3>رابط</h3>
-      <p>رابط فيديو مباشر (mp4 / m3u8) أو رابط يوتيوب.</p>
-      <div class="urlrow">
-        <input type="text" id="url" class="ltr" placeholder="https://…" dir="ltr">
-        <button class="solid" id="btnUrl">ابدأ</button>
+  <div class="grid">
+    <section class="panel" style="margin-top:0">
+      <div class="stage"><canvas id="cv"></canvas><span id="ph" style="color:#c4cbd6;padding:60px 0">الصورة هتظهر هنا</span></div>
+      <div class="prog"><i id="bar"></i></div>
+      <div class="status"><span id="st">جارٍ تحميل النموذج…</span><button id="btnStop" disabled>إيقاف</button></div>
+    </section>
+    <section class="panel" style="margin-top:0">
+      <div class="big"><span>إجمالي الأشخاص</span><span class="v" id="vTotal">0</span></div>
+      <div class="row"><span><i class="sw" style="background:var(--walk)"></i>ماشي</span><span class="n" id="vWalk">0</span></div>
+      <div class="row"><span><i class="sw" style="background:var(--stand)"></i>واقف</span><span class="n" id="vStand">0</span></div>
+      <div class="row"><span><i class="sw" style="background:#94a3b8"></i>جاري التحديد</span><span class="n" id="vWait">0</span></div>
+      <div class="facts">
+        <div class="fact"><div class="v" id="fPeak">0</div><div class="k">أعلى عدد</div></div>
+        <div class="fact"><div class="v" id="fAvg">0</div><div class="k">المتوسط</div></div>
+        <div class="fact"><div class="v" id="fUni">0</div><div class="k">أشخاص (تقريبي)</div></div>
       </div>
-    </div>
-    <div>
-      <h3>شارك تبويب / نافذة</h3>
-      <p>الطريقة الصح لليوتيوب والبث المباشر وأي موقع تاني.</p>
-      <button class="solid" id="btnScreen">شارك تبويب أو نافذة</button>
-    </div>
-    <div>
-      <h3>الكاميرا</h3>
-      <p>كاميرا الجهاز مباشرة.</p>
-      <button class="solid" id="btnCam">شغّل الكاميرا</button>
-    </div>
+    </section>
   </div>
-  <div class="notice" id="ytStep">
-    <span><b>يوتيوب:</b> اتفتح في تبويب جديد. شغّل الفيديو هناك (والأفضل تفصل التبويب في نافذة لوحدها جنب نافذة خطوة)، وبعدها ارجع واضغط:</span>
-    <button class="solid" id="btnShare">شارك تبويب اليوتيوب</button>
-  </div>
-</section>
-
-<div class="main">
-  <section class="panel">
-    <div class="hd">
-      <h2>2) التحليل</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="btnPause" disabled>إيقاف مؤقت</button>
-        <button id="btnRoi" disabled>مسح المنطقة المحددة</button>
-        <button id="btnReset" disabled>تصفير الأرقام</button>
-        <button id="btnStop" class="danger" disabled>إنهاء</button>
-      </div>
-    </div>
-    <div class="stage">
-      <canvas id="cv"></canvas>
-      <div class="ph" id="ph"><b>لسه ما بدأش</b><span>اختار مصدر من فوق. بعد ما الفيديو يبدأ تقدر ترسم مستطيل على الصورة عشان تحدد المنطقة اللي تتحلل فقط (مفيد جداً مع مشاركة التبويب).</span></div>
-    </div>
-    <div class="msg" id="msg"></div>
-    <div class="bar" id="seekbar" style="display:none">
-      <div class="grow"><span class="tm" id="tcur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span class="tm" id="tdur">0:00</span></div>
-    </div>
-    <div class="roihint">نصيحة: اسحب بالماوس على الصورة لتحديد منطقة التحليل، وضغطة سريعة بتمسحها.</div>
-  </section>
 
   <section class="panel">
-    <div class="hd"><h2>الأرقام الآن</h2></div>
-    <div class="big"><span class="k">إجمالي الأشخاص</span><span class="v" id="vTotal">0</span></div>
-    <div class="row">
-      <div class="l"><span><i class="sw" style="background:var(--walk)"></i>ماشي</span><span><b class="n" id="vWalk">0</b><span class="p" id="pWalk">0%</span></span></div>
-      <div class="meter"><i id="mWalk" style="background:var(--walk)"></i></div>
-    </div>
-    <div class="row">
-      <div class="l"><span><i class="sw" style="background:var(--stand)"></i>واقف</span><span><b class="n" id="vStand">0</b><span class="p" id="pStand">0%</span></span></div>
-      <div class="meter"><i id="mStand" style="background:var(--stand)"></i></div>
-    </div>
-    <div class="row">
-      <div class="l"><span><i class="sw" style="background:var(--wait)"></i>جاري التحديد</span><span><b class="n" id="vWait">0</b><span class="p" id="pWait">0%</span></span></div>
-      <div class="meter"><i id="mWait" style="background:var(--wait)"></i></div>
-    </div>
-    <div class="facts">
-      <div class="fact"><div class="v" id="fPeak">0</div><div class="k">أعلى عدد</div></div>
-      <div class="fact"><div class="v" id="fAvg">0</div><div class="k">المتوسط</div></div>
-      <div class="fact"><div class="v" id="fUnique">0</div><div class="k">أشخاص مختلفين (تقريبي)</div></div>
-      <div class="fact"><div class="v" id="fFps">–</div><div class="k">سرعة التحليل</div></div>
-    </div>
+    <div class="hd"><h2>التغيّر مع الوقت</h2><button id="btnCsv" disabled>تحميل CSV</button></div>
+    <canvas id="chart"></canvas>
+    <div class="legend"><span><i class="sw" style="background:#1f3a5f"></i>الإجمالي</span><span><i class="sw" style="background:#16a34a"></i>ماشي</span><span><i class="sw" style="background:#d97706"></i>واقف</span></div>
+    <div class="note">الأرقام تقديرية. حركة الكاميرا بتتحسب مشي، والناس الصغيرة جداً ممكن ما تتكشفش.</div>
   </section>
 </div>
-
-<section class="panel">
-  <div class="hd"><h2>3) التغيّر مع الوقت</h2><button id="btnCsv" disabled>تحميل CSV</button></div>
-  <div class="chartwrap"><canvas id="chart"></canvas></div>
-  <div class="legend">
-    <span><i class="sw" style="background:var(--navy)"></i>الإجمالي</span>
-    <span><i class="sw" style="background:var(--walk)"></i>ماشي</span>
-    <span><i class="sw" style="background:var(--stand)"></i>واقف</span>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="hd"><h2>الإعدادات</h2></div>
-  <div class="set">
-    <div>
-      <label for="sModel">نموذج الكشف</label>
-      <select id="sModel">
-        <option value="lite_mobilenet_v2">سريع (lite)</option>
-        <option value="mobilenet_v2">أدق وأبطأ</option>
-      </select>
-      <small>بيتحمّل مرة واحدة من الإنترنت عند أول تشغيل.</small>
-    </div>
-    <div>
-      <label for="sTiles">تقسيم الصورة للزحمة</label>
-      <select id="sTiles">
-        <option value="1">بدون تقسيم (أسرع)</option>
-        <option value="2" selected>2 × 2</option>
-        <option value="3">3 × 3 (أبطأ، للناس الصغيرة)</option>
-      </select>
-      <small>كل ما الناس أصغر في الصورة، زوّد التقسيم.</small>
-    </div>
-    <div>
-      <label for="sScore">حد الثقة <span class="val" id="oScore">0.50</span></label>
-      <input type="range" id="sScore" min="0.5" max="0.9" step="0.05" value="0.5">
-      <small>النموذج نفسه ما بيقبلش أقل من 0.50.</small>
-    </div>
-    <div>
-      <label for="sMove">حساسية الحركة <span class="val" id="oMove">0.20</span></label>
-      <input type="range" id="sMove" min="0.08" max="0.6" step="0.01" value="0.20">
-      <small>أقل سرعة تُعتبر مشي (بطول الجسم في الثانية). قلّلها لو الماشيين بطاء، وزوّدها لو الواقفين بيتحسبوا ماشيين.</small>
-    </div>
-    <div>
-      <label for="sWin">مدة قياس الحركة <span class="val" id="oWin">2.0 ث</span></label>
-      <input type="range" id="sWin" min="1" max="5" step="0.5" value="2">
-      <small>أطول = أثبت لكن أبطأ في التغيير.</small>
-    </div>
-    <div>
-      <label for="sWidth">دقة التحليل</label>
-      <select id="sWidth">
-        <option value="960">960 بكسل</option>
-        <option value="1280" selected>1280 بكسل</option>
-        <option value="1920">1920 بكسل (أبطأ)</option>
-      </select>
-    </div>
-    <div>
-      <label><input type="checkbox" id="sSlow" checked> تبطئة الفيديو تلقائياً</label>
-      <small>للملفات والروابط: لو التحليل أبطأ من الفيديو، بنهدّي التشغيل عشان ما يفوتش إطارات.</small>
-    </div>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="hd"><h2>ملاحظات مهمة</h2></div>
-  <div class="how">
-    <ul>
-      <li><b>ليه مش بيقرا رابط يوتيوب لوحده؟</b> المتصفح مش مسموح له يقرا صورة فيديو يوتيوب مباشرة. بدل السيرفر، بنشارك التبويب نفسه وبنحلل اللي بيتعرض. الفيديو لازم يفضل ظاهر ومشغّل.</li>
-      <li>لو شغّلت اليوتيوب في تبويب وخطوة في تبويب تاني في نفس النافذة، المتصفح ممكن يبطّئ التحليل. افصل أحدهم في نافذة مستقلة.</li>
-      <li>الأرقام <b>تقديرية</b>. الدقة بتقل مع الزحمة الشديدة، الناس الصغيرة جداً، والكاميرا اللي بتتحرك (أي حركة للكاميرا بتتحسب مشي).</li>
-      <li>مفيش أي صورة بتتبعت أو بتتخزن؛ التحليل كله على جهازك، والإنترنت بيُستخدم بس لتحميل المكتبات والنموذج.</li>
-    </ul>
-  </div>
-</section>
-<footer>خطوة · تحليل محلي بالكامل داخل المتصفح</footer>
-</div>
-
-<video id="vid" class="vid" muted playsinline></video>
+<video id="vid" muted playsinline preload="auto" style="position:fixed;left:-9999px;width:320px"></video>
 
 <script>
 (() => {
 'use strict';
+const TF='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+const COCO='https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js';
+const STEP=0.25, WIN=2, MOVE=0.2, SCORE=0.5, WIDTH=640;
+const $=id=>document.getElementById(id), vid=$('vid'), cv=$('cv'), ctx=cv.getContext('2d');
+const loadScript=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('مفيش اتصال بالإنترنت لتحميل المكتبات'));document.head.appendChild(e)});
 
-/* ---------------- المكتبات (من CDN) ---------------- */
-const TF_URL   = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
-const COCO_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js';
-const HLS_URL  = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+let model=null, runId=0, hist=[];
+const modelReady=(async()=>{
+  await loadScript(TF); await loadScript(COCO);
+  try{await tf.setBackend('webgl')}catch(e){}
+  model=await cocoSsd.load({base:'lite_mobilenet_v2'});
+  const c=document.createElement('canvas');c.width=c.height=64;await model.detect(c); // تسخين
+  $('st').textContent='جاهز — ارفع فيديو';
+})().catch(e=>{$('st').innerHTML='<span class="err">'+e.message+'</span>'});
 
-const $ = id => document.getElementById(id);
-const vid = $('vid'), cv = $('cv'), ctx = cv.getContext('2d');
-const work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: false });
-const tileCv = document.createElement('canvas'), tctx = tileCv.getContext('2d');
+const iou=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));const i=ix*iy,u=a.w*a.h+b.w*b.h-i;return u>0?i/u:0};
 
-function loadScript(src) {
-  return new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = src; s.onload = res;
-    s.onerror = () => rej(new Error('تعذّر تحميل مكتبة من الإنترنت — تأكد من الاتصال'));
-    document.head.appendChild(s);
-  });
-}
-
-/* ---------------- الإعدادات ---------------- */
-function cfg() {
-  return {
-    model: $('sModel').value, tiles: +$('sTiles').value, score: +$('sScore').value,
-    moveThr: +$('sMove').value, win: +$('sWin').value, width: +$('sWidth').value,
-    autoSlow: $('sSlow').checked
-  };
-}
-const fmtVal = { sScore: v => (+v).toFixed(2), sMove: v => (+v).toFixed(2), sWin: v => (+v).toFixed(1) + ' ث' };
-const outId = { sScore: 'oScore', sMove: 'oMove', sWin: 'oWin' };
-for (const id in fmtVal) $(id).addEventListener('input', e => { $(outId[id]).textContent = fmtVal[id](e.target.value); });
-
-/* ---------------- الكشف ---------------- */
-let model = null, modelName = null, modelLoading = null;
-async function getModel(name) {
-  if (model && modelName === name) return model;
-  if (modelLoading) { await modelLoading; if (modelName === name) return model; }
-  modelLoading = (async () => {
-    setStatus('wait', 'جارٍ تحميل نموذج الكشف…');
-    if (!window.tf) await loadScript(TF_URL);
-    if (!window.cocoSsd) await loadScript(COCO_URL);
-    model = await window.cocoSsd.load({ base: name });
-    modelName = name;
-    setStatus(state.running ? 'live' : 'idle', state.running ? 'شغّال' : 'جاهز');
-  })();
-  try { await modelLoading; } finally { modelLoading = null; }
-  return model;
-}
-
-function iouOf(a, b) {
-  const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
-  const iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-  const i = ix * iy, u = a.w * a.h + b.w * b.h - i;
-  return { iou: u > 0 ? i / u : 0, min: i / Math.max(1, Math.min(a.w * a.h, b.w * b.h)) };
-}
-function mergeBoxes(list) {
-  list.sort((a, b) => b.score - a.score);
-  const keep = [];
-  for (const b of list) {
-    let dup = false;
-    for (const k of keep) {
-      const r = iouOf(b, k);
-      if (r.iou > 0.5 || r.min > 0.85) { dup = true; break; }
-    }
-    if (!dup) keep.push(b);
-  }
-  return keep;
-}
-
-async function detect(src, r, c) {
-  if (window.__mockDetect) return window.__mockDetect(src, r, c);   // للاختبار فقط
-  const m = await getModel(c.model);
-  const n = c.tiles, ov = n > 1 ? 0.2 : 0;
-  const cover = 1 + (n - 1) * (1 - ov);
-  const tw = r.w / cover, th = r.h / cover;
-  const TW = n === 1 ? Math.min(1024, Math.round(r.w)) : 640;
-  const TH = Math.max(32, Math.round(TW * th / tw));
-  tileCv.width = TW; tileCv.height = TH;
-  const out = [];
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const sx = r.x + i * tw * (1 - ov), sy = r.y + j * th * (1 - ov);
-    tctx.drawImage(src, sx, sy, tw, th, 0, 0, TW, TH);
-    const preds = await m.detect(tileCv, 100);
-    for (const p of preds) {
-      if (p.class !== 'person' || p.score < c.score) continue;
-      out.push({ x: sx + p.bbox[0] * tw / TW, y: sy + p.bbox[1] * th / TH,
-                 w: p.bbox[2] * tw / TW, h: p.bbox[3] * th / TH, score: p.score });
-    }
-  }
-  return n > 1 ? mergeBoxes(out) : out;
-}
-
-/* ---------------- التتبّع وتصنيف الحركة ---------------- */
-const MAX_LOST = 1.2;      // ثواني قبل نسيان الشخص المفقود
-const KEEP_SHOW = 0.5;     // ثواني نفضل نعرض الشخص بعد آخر كشف
-class Tracker {
-  constructor() { this.reset(); this.confirmed = 0; }
-  reset() { this.tracks = new Map(); this.nextId = 1; }
-  update(dets, t, c) {
-    const trs = [...this.tracks.values()], pairs = [];
-    dets.forEach((d, di) => trs.forEach(k => {
-      const dist = Math.hypot(d.x + d.w / 2 - (k.box.x + k.box.w / 2), d.y + d.h / 2 - (k.box.y + k.box.h / 2));
-      const ref = Math.max(d.h, k.box.h), iou = iouOf(d, k.box).iou;
-      if (iou > 0.1 || dist < 0.6 * ref) pairs.push({ di, k, s: iou + (1 - Math.min(1, dist / ref)) * 0.5 });
+class Tracker{
+  constructor(){this.tracks=new Map();this.next=1;this.confirmed=0}
+  update(dets,t){
+    const trs=[...this.tracks.values()],pairs=[];
+    dets.forEach((d,di)=>trs.forEach(k=>{
+      const dist=Math.hypot(d.x+d.w/2-(k.box.x+k.box.w/2),d.y+d.h/2-(k.box.y+k.box.h/2)),ref=Math.max(d.h,k.box.h),o=iou(d,k.box);
+      if(o>0.1||dist<0.6*ref)pairs.push({di,k,s:o+(1-Math.min(1,dist/ref))*0.5});
     }));
-    pairs.sort((a, b) => b.s - a.s);
-    const uD = new Set(), uK = new Set();
-    for (const p of pairs) {
-      if (uD.has(p.di) || uK.has(p.k.id)) continue;
-      uD.add(p.di); uK.add(p.k.id);
-      this._upd(p.k, dets[p.di], t);
+    pairs.sort((a,b)=>b.s-a.s);
+    const uD=new Set(),uK=new Set();
+    for(const p of pairs){if(uD.has(p.di)||uK.has(p.k.id))continue;uD.add(p.di);uK.add(p.k.id);this.upd(p.k,dets[p.di],t)}
+    dets.forEach((d,i)=>{if(!uD.has(i))this.add(d,t)});
+    for(const k of trs)if(t-k.lastT>1.2)this.tracks.delete(k.id);
+    for(const k of this.tracks.values())this.classify(k,t);
+  }
+  add(d,t){const k={id:this.next++,box:{...d},lastT:t,hits:1,status:'?',counted:false,hist:[{t,cx:d.x+d.w/2,cy:d.y+d.h/2,s:Math.sqrt(d.w*d.h)}]};this.tracks.set(k.id,k)}
+  upd(k,d,t){
+    const a=0.6,b=k.box;b.x+=a*(d.x-b.x);b.y+=a*(d.y-b.y);b.w+=a*(d.w-b.w);b.h+=a*(d.h-b.h);
+    k.hist.push({t,cx:b.x+b.w/2,cy:b.y+b.h/2,s:Math.sqrt(b.w*b.h)});
+    while(k.hist.length&&t-k.hist[0].t>8)k.hist.shift();
+    k.lastT=t;k.hits++;
+    if(!k.counted&&k.hits>=4){k.counted=true;this.confirmed++}
+  }
+  classify(k,t){
+    const h=k.hist.filter(p=>t-p.t<=WIN);if(h.length<3)return;
+    if(h[h.length-1].t-h[0].t<1)return;
+    const av=r=>({t:r.reduce((s,p)=>s+p.t,0)/r.length,cx:r.reduce((s,p)=>s+p.cx,0)/r.length,cy:r.reduce((s,p)=>s+p.cy,0)/r.length});
+    const a=av(h.slice(0,2)),z=av(h.slice(-2)),dt=z.t-a.t;if(dt<=0.2)return;
+    const sz=h.map(p=>p.s).sort((x,y)=>x-y)[h.length>>1]||1;
+    const sp=Math.hypot(z.cx-a.cx,z.cy-a.cy)/sz/dt;
+    if(sp>MOVE*1.15)k.status='walk';else if(sp<MOVE*0.85)k.status='stand';else if(k.status==='?')k.status=sp>=MOVE?'walk':'stand';
+  }
+  active(t){return[...this.tracks.values()].filter(k=>k.hits>=2&&t-k.lastT<=0.5)}
+}
+
+const COL={walk:'#16a34a',stand:'#d97706','?':'#cbd5e1'};
+function seek(t){return new Promise(res=>{const f=()=>{vid.removeEventListener('seeked',f);res()};vid.addEventListener('seeked',f);vid.currentTime=t})}
+
+function drawChart(){
+  const c=$('chart'),g=c.getContext('2d'),dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;
+  if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const L=34,R=8,T=10,B=20,pw=w-L-R,ph=h-T-B,mx=Math.max(5,...hist.map(p=>p.total));
+  g.font='11px sans-serif';g.fillStyle='#5f6b7a';g.strokeStyle='#e3e6eb';g.textAlign='right';
+  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(Math.round(mx*i/4),L-5,y+4)}
+  if(hist.length<2)return;
+  const t0=hist[0].t,t1=hist[hist.length-1].t,sp=Math.max(1,t1-t0);
+  [['total','#1f3a5f',2.4],['walk','#16a34a',1.8],['stand','#d97706',1.8]].forEach(([k,col,lw])=>{
+    g.beginPath();g.strokeStyle=col;g.lineWidth=lw;
+    hist.forEach((p,i)=>{const x=L+(p.t-t0)/sp*pw,y=T+ph-p[k]/mx*ph;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  });
+}
+addEventListener('resize',drawChart);
+
+async function analyze(file){
+  const id=++runId;
+  $('btnStop').disabled=false;$('btnCsv').disabled=true;
+  if(!model){$('st').textContent='جارٍ تحميل النموذج…';await modelReady;if(!model)return}
+  hist=[];drawChart();
+  const url=URL.createObjectURL(file);vid.src=url;
+  try{await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(new Error('الفيديو ده مش مدعوم، جرّب mp4 (H.264)'))})}
+  catch(e){$('st').innerHTML='<span class="err">'+e.message+'</span>';$('btnStop').disabled=true;return}
+  const dur=vid.duration;
+  if(!isFinite(dur)||dur<=0){$('st').innerHTML='<span class="err">مش قادر أعرف مدة الفيديو</span>';return}
+  const sc=Math.min(1,WIDTH/vid.videoWidth),W=Math.round(vid.videoWidth*sc),H=Math.round(vid.videoHeight*sc);
+  cv.width=W;cv.height=H;cv.style.display='block';$('ph').style.display='none';
+  const tr=new Tracker();let n=0,sum=0,peak=0,last={total:0,walk:0,stand:0,wait:0};
+  const t00=performance.now();
+  for(let t=0;t<=dur&&id===runId;t+=STEP){
+    await seek(Math.min(t,dur-0.01));
+    ctx.drawImage(vid,0,0,W,H);
+    const preds=await model.detect(cv,50);
+    const dets=preds.filter(p=>p.class==='person'&&p.score>=SCORE).map(p=>({x:p.bbox[0],y:p.bbox[1],w:p.bbox[2],h:p.bbox[3]}));
+    tr.update(dets,t);
+    const act=tr.active(t);let walk=0,stand=0,wait=0;
+    const lw=Math.max(2,Math.round(W/400));ctx.lineWidth=lw;
+    for(const k of act){
+      if(k.status==='walk')walk++;else if(k.status==='stand')stand++;else wait++;
+      ctx.strokeStyle=COL[k.status];ctx.strokeRect(k.box.x,k.box.y,k.box.w,k.box.h);
     }
-    dets.forEach((d, i) => { if (!uD.has(i)) this._new(d, t); });
-    for (const k of trs) if (t - k.lastT > MAX_LOST) this.tracks.delete(k.id);
-    for (const k of this.tracks.values()) this._classify(k, t, c);
+    const total=act.length;last={total,walk,stand,wait};
+    n++;sum+=total;peak=Math.max(peak,total);
+    hist.push({t,total,walk,stand,wait});
+    $('vTotal').textContent=total;$('vWalk').textContent=walk;$('vStand').textContent=stand;$('vWait').textContent=wait;
+    $('fPeak').textContent=peak;$('fAvg').textContent=Math.round(sum/n);$('fUni').textContent=tr.confirmed;
+    $('bar').style.width=Math.min(100,t/dur*100)+'%';
+    const el=(performance.now()-t00)/1000,eta=Math.max(0,Math.round(el/Math.max(t,0.5)*(dur-t)));
+    $('st').textContent='بيحلل… '+Math.round(t/dur*100)+'% · باقي تقريباً '+eta+' ث';
+    if(n%4===0)drawChart();
   }
-  _new(d, t) {
-    const k = { id: this.nextId++, box: { x: d.x, y: d.y, w: d.w, h: d.h }, firstT: t, lastT: t,
-                hits: 1, status: '?', speed: 0, counted: false, hist: [] };
-    k.hist.push({ t, cx: d.x + d.w / 2, cy: d.y + d.h / 2, s: Math.sqrt(d.w * d.h) });
-    this.tracks.set(k.id, k);
-  }
-  _upd(k, d, t) {
-    const a = 0.6, b = k.box;
-    b.x += a * (d.x - b.x); b.y += a * (d.y - b.y); b.w += a * (d.w - b.w); b.h += a * (d.h - b.h);
-    k.hist.push({ t, cx: b.x + b.w / 2, cy: b.y + b.h / 2, s: Math.sqrt(b.w * b.h) });
-    while (k.hist.length && t - k.hist[0].t > 8) k.hist.shift();
-    k.lastT = t; k.hits++;
-    if (!k.counted && k.hits >= 4) { k.counted = true; this.confirmed++; }
-  }
-  _classify(k, t, c) {
-    const h = k.hist.filter(p => t - p.t <= c.win);
-    if (h.length < 3) return;
-    const span = h[h.length - 1].t - h[0].t;
-    if (span < Math.min(c.win, 1.0)) return;
-    const avg = arr => ({ t: arr.reduce((s, p) => s + p.t, 0) / arr.length,
-                          cx: arr.reduce((s, p) => s + p.cx, 0) / arr.length,
-                          cy: arr.reduce((s, p) => s + p.cy, 0) / arr.length });
-    const a = avg(h.slice(0, 2)), z = avg(h.slice(-2));
-    const dt = z.t - a.t; if (dt <= 0.2) return;
-    const sizes = h.map(p => p.s).sort((x, y) => x - y), size = sizes[sizes.length >> 1] || 1;
-    k.speed = Math.hypot(z.cx - a.cx, z.cy - a.cy) / size / dt;
-    const th = c.moveThr;
-    if (k.speed > th * 1.15) k.status = 'walk';
-    else if (k.speed < th * 0.85) k.status = 'stand';
-    else if (k.status === '?') k.status = k.speed >= th ? 'walk' : 'stand';
-  }
-  active(t) {
-    return [...this.tracks.values()].filter(k => k.hits >= 2 && t - k.lastT <= KEEP_SHOW);
-  }
+  URL.revokeObjectURL(url);
+  if(id!==runId)return;
+  drawChart();$('bar').style.width='100%';$('btnStop').disabled=true;$('btnCsv').disabled=false;
+  $('st').textContent='خلص في '+Math.round((performance.now()-t00)/1000)+' ث · أعلى عدد '+peak+' · أشخاص مختلفين (تقريباً) '+tr.confirmed;
 }
 
-/* ---------------- الحالة العامة ---------------- */
-const state = {
-  running: false, paused: false, finished: false, live: false,
-  objUrl: null, stream: null, hls: null, ticker: null, busy: false,
-  lastT: null, t0: 0, lastSample: -1, tracker: new Tracker(),
-  hist: [], sum: null, roi: null, drag: null, boxes: [], fps: 0, ytUrl: null
-};
-function resetStats() {
-  state.hist = []; state.lastSample = -1; state.tracker = new Tracker(); state.boxes = [];
-  state.sum = { n: 0, total: 0, peak: 0 }; state.finished = false;
-  showNumbers(0, 0, 0, 0); $('fPeak').textContent = '0'; $('fAvg').textContent = '0'; $('fUnique').textContent = '0';
-  $('btnCsv').disabled = true; drawChart();
-}
-resetStats();
-
-function setStatus(kind, text) { $('dot').className = 'dot ' + kind; $('statusText').textContent = text; }
-function showMsg(text, ok) { const m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (text ? ' show' : '') + (ok ? ' ok' : ''); }
-function fmtTime(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-
-/* ---------------- الأرقام والرسم ---------------- */
-function showNumbers(total, walk, stand, wait) {
-  $('vTotal').textContent = total; $('vWalk').textContent = walk; $('vStand').textContent = stand; $('vWait').textContent = wait;
-  const pc = v => total ? Math.round(v * 100 / total) : 0;
-  [['Walk', walk], ['Stand', stand], ['Wait', wait]].forEach(([k, v]) => {
-    $('p' + k).textContent = pc(v) + '%'; $('m' + k).style.width = pc(v) + '%';
-  });
-}
-const COL = { walk: '#16a34a', stand: '#d97706', '?': '#cbd5e1' };
-function roiPx(W, H) {
-  const r = state.roi; if (!r) return { x: 0, y: 0, w: W, h: H };
-  return { x: Math.round(r.x * W), y: Math.round(r.y * H), w: Math.max(32, Math.round(r.w * W)), h: Math.max(32, Math.round(r.h * H)) };
-}
-function render() {
-  const W = cv.width, H = cv.height; if (!W) return;
-  ctx.drawImage(work, 0, 0);
-  const lw = Math.max(2, Math.round(W / 560));
-  if (state.roi) {
-    const r = roiPx(W, H);
-    ctx.fillStyle = 'rgba(0,0,0,.5)';
-    ctx.fillRect(0, 0, W, r.y); ctx.fillRect(0, r.y + r.h, W, H - r.y - r.h);
-    ctx.fillRect(0, r.y, r.x, r.h); ctx.fillRect(r.x + r.w, r.y, W - r.x - r.w, r.h);
-  }
-  ctx.lineWidth = lw;
-  for (const b of state.boxes) { ctx.strokeStyle = COL[b.status] || COL['?']; ctx.strokeRect(b.x, b.y, b.w, b.h); }
-  const rr = state.drag ? state.drag : null;
-  if (rr) {
-    ctx.save(); ctx.setLineDash([lw * 4, lw * 3]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw + 1;
-    ctx.strokeRect(rr.x * W, rr.y * H, rr.w * W, rr.h * H); ctx.restore();
-  } else if (state.roi) {
-    const r = roiPx(W, H);
-    ctx.save(); ctx.setLineDash([lw * 4, lw * 3]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw;
-    ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.restore();
-  }
-}
-function drawChart() {
-  const c = $('chart'), g = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
-  const w = c.clientWidth, h = c.clientHeight; if (!w) return;
-  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const L = 36, R = 8, T = 10, B = 22, pw = w - L - R, ph = h - T - B;
-  g.font = '11px sans-serif'; g.fillStyle = '#5f6b7a'; g.strokeStyle = '#e3e6eb'; g.lineWidth = 1;
-  const hs = state.hist;
-  const maxV = Math.max(5, ...hs.map(p => p.total));
-  for (let i = 0; i <= 4; i++) {
-    const y = T + ph - ph * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
-    g.textAlign = 'right'; g.fillText(Math.round(maxV * i / 4), L - 6, y + 4);
-  }
-  if (hs.length < 2) return;
-  const t0 = hs[0].t, t1 = hs[hs.length - 1].t, span = Math.max(1, t1 - t0);
-  const X = t => L + (t - t0) / span * pw, Y = v => T + ph - v / maxV * ph;
-  g.textAlign = 'center'; g.fillText(fmtTime(t0), L, h - 6); g.fillText(fmtTime(t1), L + pw, h - 6);
-  [['total', '#1f3a5f', 2.4], ['walk', '#16a34a', 1.8], ['stand', '#d97706', 1.8]].forEach(([k, col, lw]) => {
-    g.beginPath(); g.strokeStyle = col; g.lineWidth = lw;
-    hs.forEach((p, i) => { const x = X(p.t), y = Y(p[k]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
-    g.stroke();
-  });
-}
-window.addEventListener('resize', drawChart);
-
-/* ---------------- حلقة التحليل ---------------- */
-function makeTicker(cb) {
-  try {
-    const src = 'let id;onmessage=e=>{clearInterval(id);if(e.data>0)id=setInterval(()=>postMessage(1),e.data)}';
-    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-    w.onmessage = cb; w.postMessage(60);
-    return { stop() { w.postMessage(0); w.terminate(); } };
-  } catch (e) {
-    const id = setInterval(cb, 80);
-    return { stop() { clearInterval(id); } };
-  }
-}
-async function tick() {
-  if (state.busy || !state.running || state.paused || state.finished) return;
-  state.busy = true;
-  try { await step(); }
-  catch (e) { console.error(e); showMsg('حصل خطأ في التحليل: ' + (e.message || e)); }
-  finally { state.busy = false; }
-}
-
-async function step() {
-  if (vid.readyState < 2 || !vid.videoWidth) return;
-  if (!state.live && vid.ended) { finish(); return; }
-  const t = state.live ? performance.now() / 1000 : vid.currentTime;
-  if (!state.live && t === state.lastT) return;
-  const c = cfg();
-  const sc = Math.min(1, c.width / vid.videoWidth);
-  const W = Math.round(vid.videoWidth * sc), H = Math.round(vid.videoHeight * sc);
-  if (work.width !== W || work.height !== H) { work.width = W; work.height = H; cv.width = W; cv.height = H; }
-  wctx.drawImage(vid, 0, 0, W, H);
-  cv.style.display = 'block'; $('ph').style.display = 'none';
-  if (state.lastT !== null && (t < state.lastT - 0.01 || t - state.lastT > 4)) state.tracker.reset();
-
-  const p0 = performance.now();
-  const dets = await detect(work, roiPx(W, H), c);
-  const procSec = (performance.now() - p0) / 1000;
-  state.lastT = t;
-
-  const tr = state.tracker; tr.update(dets, t, c);
-  const act = tr.active(t);
-  let walk = 0, stand = 0, wait = 0;
-  state.boxes = act.map(k => {
-    if (k.status === 'walk') walk++; else if (k.status === 'stand') stand++; else wait++;
-    return { x: k.box.x, y: k.box.y, w: k.box.w, h: k.box.h, status: k.status };
-  });
-  const total = act.length;
-  showNumbers(total, walk, stand, wait);
-  render();
-
-  const S = state.sum; S.n++; S.total += total; S.peak = Math.max(S.peak, total);
-  $('fPeak').textContent = S.peak; $('fAvg').textContent = Math.round(S.total / S.n); $('fUnique').textContent = tr.confirmed;
-  state.fps = state.fps ? state.fps * 0.8 + 0.2 / Math.max(procSec, 0.001) : 1 / Math.max(procSec, 0.001);
-  $('fFps').textContent = state.fps.toFixed(1) + ' إ/ث';
-
-  const rel = state.live ? t - state.t0 : t;
-  if (state.lastSample < 0 || rel - state.lastSample >= 0.5 || rel < state.lastSample) {
-    state.lastSample = rel;
-    state.hist.push({ t: rel, total, walk, stand, wait });
-    if (state.hist.length > 6000) state.hist = state.hist.filter((_, i) => i % 2 === 0);
-    $('btnCsv').disabled = false; drawChart();
-  }
-
-  if (c.autoSlow && !state.live) vid.playbackRate = Math.min(1, Math.max(0.1, 0.25 / Math.max(procSec, 0.05)));
-  if (!state.live && isFinite(vid.duration)) { $('seek').value = Math.round(vid.currentTime / vid.duration * 1000); $('tcur').textContent = fmtTime(vid.currentTime); }
-}
-
-function finish() {
-  state.finished = true; setStatus('idle', 'انتهى الفيديو');
-  const S = state.sum;
-  showMsg(`انتهى الفيديو. أعلى عدد: ${S.peak} · المتوسط: ${S.n ? Math.round(S.total / S.n) : 0} · أشخاص مختلفين (تقريباً): ${state.tracker.confirmed}`, true);
-}
-
-/* ---------------- تشغيل/إيقاف المصادر ---------------- */
-function stopAll(keepView) {
-  state.running = false; state.paused = false;
-  if (state.ticker) { state.ticker.stop(); state.ticker = null; }
-  try { vid.pause(); } catch (e) {}
-  if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
-  if (state.hls) { state.hls.destroy(); state.hls = null; }
-  vid.srcObject = null; vid.removeAttribute('src'); try { vid.load(); } catch (e) {}
-  if (state.objUrl) { URL.revokeObjectURL(state.objUrl); state.objUrl = null; }
-  ['btnPause', 'btnStop', 'btnRoi', 'btnReset'].forEach(i => $(i).disabled = true);
-  $('btnPause').textContent = 'إيقاف مؤقت'; $('seekbar').style.display = 'none';
-  if (!keepView) { cv.style.display = 'none'; $('ph').style.display = 'flex'; }
-  setStatus(model ? 'idle' : 'wait', model ? 'جاهز' : 'جارٍ التحميل');
-}
-
-async function begin(live) {
-  state.live = live; state.lastT = null; state.t0 = performance.now() / 1000; state.fps = 0;
-  resetStats(); showMsg('');
-  state.running = true;
-  ['btnPause', 'btnStop', 'btnRoi', 'btnReset'].forEach(i => $(i).disabled = false);
-  $('seekbar').style.display = live ? 'none' : 'flex';
-  setStatus('wait', 'جارٍ تجهيز النموذج…');
-  try { await getModel(cfg().model); } catch (e) { stopAll(); setStatus('bad', 'فشل التحميل'); showMsg(e.message); return; }
-  if (!state.running) return;
-  setStatus('live', 'شغّال');
-  state.ticker = makeTicker(tick);
-}
-
-function prepare() { stopAll(); $('ytStep').classList.remove('show'); showMsg(''); }
-function videoError(msg) { stopAll(); setStatus('bad', 'خطأ'); showMsg(msg); }
-
-$('file').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  prepare();
-  state.objUrl = URL.createObjectURL(f);
-  vid.removeAttribute('crossorigin'); vid.src = state.objUrl;
-  vid.onerror = () => videoError('المتصفح ما قدرش يقرا الملف ده. جرّب mp4 (H.264).');
-  try { await vid.play(); } catch (err) { /* هيتحل بالتشغيل اليدوي */ }
-  await begin(false); e.target.value = '';
+function pick(f){if(f&&f.type.startsWith('video/'))analyze(f)}
+$('file').addEventListener('change',e=>{pick(e.target.files[0]);e.target.value=''});
+const dz=$('drop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>pick(e.dataTransfer.files[0]));
+$('btnStop').addEventListener('click',()=>{runId++;$('btnStop').disabled=true;$('btnCsv').disabled=!hist.length;$('st').textContent='اتوقف'});
+$('btnCsv').addEventListener('click',()=>{
+  const rows=['time_s,total,walking,standing,undecided',...hist.map(p=>[p.t.toFixed(2),p.total,p.walk,p.stand,p.wait].join(','))];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='khotwa.csv';a.click();
 });
-
-const isYT = u => /(^|\/\/)(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(u);
-$('btnUrl').addEventListener('click', async () => {
-  const u = $('url').value.trim();
-  if (!/^https?:\/\//i.test(u)) { showMsg('اكتب رابط صحيح يبدأ بـ https://'); return; }
-  prepare();
-  if (isYT(u)) {
-    window.open(u, '_blank', 'noopener');
-    $('ytStep').classList.add('show');
-    showMsg('اتفتح اليوتيوب في تبويب جديد (لو ما اتفتحش، اسمح بالنوافذ المنبثقة).', true);
-    return;
-  }
-  try {
-    vid.crossOrigin = 'anonymous';
-    vid.onerror = () => videoError('الرابط ما اتفتحش. غالباً مش فيديو مباشر، أو الموقع ما بيسمحش بالقراءة من صفحة تانية (CORS). نزّل الفيديو وارفعه، أو شارك التبويب اللي شغّال فيه.');
-    if (/\.m3u8(\?|#|$)/i.test(u) && !vid.canPlayType('application/vnd.apple.mpegurl')) {
-      await loadScript(HLS_URL);
-      if (!window.Hls || !window.Hls.isSupported()) throw new Error('المتصفح ده مش بيدعم بث m3u8');
-      state.hls = new window.Hls(); state.hls.loadSource(u); state.hls.attachMedia(vid);
-      state.hls.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) videoError('فشل تحميل البث (غالباً CORS أو الرابط منتهي).'); });
-    } else vid.src = u;
-    try { await vid.play(); } catch (err) {}
-    await begin(!isFinite(vid.duration) || /\.m3u8/i.test(u));
-  } catch (e) { videoError(e.message); }
-});
-
-async function startShare() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-    showMsg('المتصفح ده مش بيدعم مشاركة الشاشة (موبايل غالباً). استخدم كمبيوتر أو ارفع ملف فيديو.'); return;
-  }
-  prepare();
-  try {
-    state.stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: { ideal: 15 } }, audio: false, selfBrowserSurface: 'exclude', preferCurrentTab: false });
-  } catch (e) { showMsg('اتلغت المشاركة.'); return; }
-  state.stream.getVideoTracks()[0].addEventListener('ended', () => { stopAll(true); showMsg('المشاركة وقفت.', true); });
-  vid.srcObject = state.stream;
-  try { await vid.play(); } catch (e) {}
-  await begin(true);
-}
-$('btnScreen').addEventListener('click', startShare);
-$('btnShare').addEventListener('click', startShare);
-
-$('btnCam').addEventListener('click', async () => {
-  prepare();
-  try { state.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 } }, audio: false }); }
-  catch (e) { showMsg('ما قدرتش أفتح الكاميرا (تأكد من الإذن).'); return; }
-  vid.srcObject = state.stream;
-  try { await vid.play(); } catch (e) {}
-  await begin(true);
-});
-
-/* ---------------- أزرار التحكم ---------------- */
-$('btnPause').addEventListener('click', () => {
-  state.paused = !state.paused;
-  $('btnPause').textContent = state.paused ? 'استكمال' : 'إيقاف مؤقت';
-  if (!state.live) { state.paused ? vid.pause() : vid.play(); }
-  setStatus(state.paused ? 'wait' : 'live', state.paused ? 'متوقف مؤقتاً' : 'شغّال');
-});
-$('btnStop').addEventListener('click', () => { stopAll(true); showMsg('تم الإنهاء. الأرقام والرسم فاضلين قدامك، وتقدر تحمّل CSV.', true); });
-$('btnReset').addEventListener('click', () => { resetStats(); state.lastT = null; });
-$('btnRoi').addEventListener('click', () => { state.roi = null; state.tracker.reset(); render(); });
-$('seek').addEventListener('input', e => { if (isFinite(vid.duration)) { vid.currentTime = e.target.value / 1000 * vid.duration; state.finished = false; } });
-vid.addEventListener('loadedmetadata', () => { $('tdur').textContent = isFinite(vid.duration) ? fmtTime(vid.duration) : 'مباشر'; });
-
-$('btnCsv').addEventListener('click', () => {
-  const rows = ['time_s,total,walking,standing,undecided', ...state.hist.map(p => [p.t.toFixed(1), p.total, p.walk, p.stand, p.wait].join(','))];
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-  a.download = 'khotwa.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-});
-
-/* ---------------- تحديد المنطقة بالماوس ---------------- */
-function frac(e) {
-  const r = cv.getBoundingClientRect(), W = cv.width, H = cv.height;
-  const s = Math.min(r.width / W, r.height / H), dw = W * s, dh = H * s;
-  const ox = (r.width - dw) / 2, oy = (r.height - dh) / 2;
-  return { x: Math.min(1, Math.max(0, (e.clientX - r.left - ox) / dw)), y: Math.min(1, Math.max(0, (e.clientY - r.top - oy) / dh)) };
-}
-let dragStart = null;
-cv.addEventListener('pointerdown', e => { if (!state.running) return; dragStart = frac(e); cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => {
-  if (!dragStart) return;
-  const p = frac(e);
-  state.drag = { x: Math.min(dragStart.x, p.x), y: Math.min(dragStart.y, p.y), w: Math.abs(p.x - dragStart.x), h: Math.abs(p.y - dragStart.y) };
-  render();
-});
-cv.addEventListener('pointerup', () => {
-  if (!dragStart) return;
-  const d = state.drag; dragStart = null; state.drag = null;
-  if (d && d.w > 0.05 && d.h > 0.05) { state.roi = d; state.tracker.reset(); }
-  else if (!d || (d.w < 0.02 && d.h < 0.02)) { state.roi = null; state.tracker.reset(); }
-  render();
-});
-
-/* ---------------- تهيئة ---------------- */
-window.__khotwa = { Tracker, iouOf, mergeBoxes, state };   // للاختبار
-getModel(cfg().model).then(() => { if (!state.running) setStatus('idle', 'جاهز'); })
-  .catch(() => setStatus('bad', 'مفيش اتصال بالإنترنت لتحميل النموذج'));
-$('sModel').addEventListener('change', () => { model = null; getModel(cfg().model).catch(() => {}); });
 drawChart();
 })();
 </script>
