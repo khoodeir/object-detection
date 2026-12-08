@@ -105,8 +105,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <script>
 (() => {
 'use strict';
-const YOLO_IMPORT='https://esm.sh/@ultralytics/yolo@0.0.65?bundle';
-const YOLO_MODEL='https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.onnx';
+// unpkg يحافظ على ملفات WASM النسبية للحزمة، وHugging Face يسمح بالتحميل من المتصفح عبر CORS.
+const YOLO_IMPORT='https://unpkg.com/@ultralytics/yolo@0.0.65/dist/index.js';
+const YOLO_MODEL='https://huggingface.co/vitorsalomao/yolo11n-onnx/resolve/main/yolo11n_640.onnx';
 // نافذة القياس وحد الحركة. YOLO يرجع صنف الشخص برقم 0 فقط هنا.
 const WIN=2.5, MOVE=0.16, SCORE=0.25, WIDTH=768;
 const $=id=>document.getElementById(id), vid=$('vid'), cv=$('cv'), ctx=cv.getContext('2d');
